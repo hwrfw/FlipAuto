@@ -38,3 +38,26 @@ jobs:
           name: flipauto-debug
           path: Cache/build-output.nosync/app/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Sign release APK with a throwaway key
+        run: |
+          keytool -genkeypair -keystore /tmp/flipauto-release.jks -alias flipauto \
+            -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass flipauto -keypass flipauto \
+            -dname "CN=FlipAuto, OU=Dev, O=FlipAuto, L=Unknown, ST=Unknown, C=CN" >/dev/null 2>&1
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | head -1)"
+          UNSIGNED="$(find Cache/build-output.nosync -name 'app-release-unsigned.apk' | head -1)"
+          "$APKSIGNER" sign --ks /tmp/flipauto-release.jks --ks-key-alias flipauto \
+            --ks-pass pass:flipauto --key-pass pass:flipauto \
+            --out flipauto-release.apk "$UNSIGNED"
+          "$APKSIGNER" verify --print-certs flipauto-release.apk
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: flipauto-release
+          path: flipauto-release.apk
+          if-no-files-found: error
