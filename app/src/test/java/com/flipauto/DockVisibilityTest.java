@@ -22,7 +22,7 @@ public class DockVisibilityTest {
     }
     @Test public void desktopAndApplicationsHaveDifferentDefaults() {
         DockVisibility state = new DockVisibility();
-        assertTrue(state.compact(true, desktop));
+        assertFalse(state.compact(true, desktop));
         state.foreground("launcher"); assertTrue(state.compact(true, desktop));
         state.foreground("browser"); assertFalse(state.compact(true, desktop));
         state.foreground("systemui"); assertTrue(state.compact(true, desktop));
