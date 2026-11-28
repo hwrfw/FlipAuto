@@ -5,6 +5,24 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class DockGeometryTest {
+    /** 白条上移缺陷的几何回归：位置只能由当前手势区边衬决定，不能沿用上一页面的偏移。 */
+    @Test public void entryBarUsesCurrentHomeInsetAndIsStableForRepeatedCalls() {
+        int width = 748, height = 720;
+        float density = 2.125f;
+        DockGeometry.Box cut = new DockGeometry.Box(682, 0, 66, 369);
+        DockGeometry.Placement dock = DockGeometry.resolve(width, height, List.of(cut), density, 2, .46f, .088f, true);
+        DockGeometry.Box largeHome = DockGeometry.panelEntry(dock, dock, width, height, List.of(cut), density, 90).touch();
+        DockGeometry.Box repeated = DockGeometry.panelEntry(dock, dock, width, height, List.of(cut), density, 90).touch();
+        assertEquals(largeHome, repeated);
+        DockGeometry.Box smallHome = DockGeometry.panelEntry(dock, dock, width, height, List.of(cut), density, 24).touch();
+        DockGeometry.Box noHome = DockGeometry.panelEntry(dock, dock, width, height, List.of(cut), density, 0).touch();
+        assertEquals(height - 90, largeHome.bottom());
+        assertEquals(height - 24, smallHome.bottom());
+        assertEquals(height, noHome.bottom());
+        assertEquals(largeHome.x(), smallHome.x());
+        assertEquals(largeHome.width(), smallHome.width());
+    }
+
     @Test public void hubReclaimsEntryBandButKeepsStatusDockAndHomeBounds() {
         DockGeometry.Box dock = new DockGeometry.Box(6, 660, 367, 60);
         DockGeometry.Placement placement = new DockGeometry.Placement(dock, dock, new DockGeometry.Box(0, 39, 748, 575), DockGeometry.BOTTOM, false);
