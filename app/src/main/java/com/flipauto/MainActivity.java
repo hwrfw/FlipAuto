@@ -75,6 +75,8 @@ public final class MainActivity extends Activity {
     private SettingsUi.ValueRow updateRow;
     /** 是否有更新查询正在进行，避免重复请求触发 GitHub 限流。 */
     private boolean checkingUpdate;
+    /** 上次手动检查的时间，用于挡住连续点按产生的重复请求。 */
+    private long lastUpdateCheck;
     private String editing = "dock", route = "main", category = "builtin", diagnosticText = "";
     private String draftKind;
     private ArrayList<String> draft;
@@ -1208,7 +1210,9 @@ public final class MainActivity extends Activity {
 
     /** 手动检查更新：查询 GitHub 发布接口，有新版本时弹出下载入口。 */
     private void checkUpdate(SettingsUi.ValueRow row) {
-        if (checkingUpdate) return;
+        long now = System.currentTimeMillis();
+        if (checkingUpdate || now - lastUpdateCheck < 5000) return;
+        lastUpdateCheck = now;
         checkingUpdate = true;
         row.value("正在查询 GitHub…");
         String current = BuildConfig.VERSION_NAME;
@@ -1269,6 +1273,7 @@ public final class MainActivity extends Activity {
         words.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), Ui.dp(this, 14));
         modal.content.addView(words);
         modal.content.addView(SettingsUi.button(this, "下载安装包", () -> { dismissSheet(); openLink(release.apkUrl); }));
+        modal.content.addView(SettingsUi.button(this, "打开发布页", () -> { dismissSheet(); openLink(release.pageUrl); }));
         modal.content.addView(SettingsUi.button(this, "稍后再说", this::dismissSheet));
     }
 
