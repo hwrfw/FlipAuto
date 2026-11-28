@@ -12,8 +12,8 @@ android {
         applicationId 'com.flipauto'
         minSdk 33
         targetSdk 37
-        versionCode 59
-        versionName '6.0'
+        versionCode 60
+        versionName '6.1'
         testInstrumentationRunner 'com.flipauto.UiSmokeInstrumentation'
     }
     buildFeatures { aidl true; buildConfig true; compose true }
